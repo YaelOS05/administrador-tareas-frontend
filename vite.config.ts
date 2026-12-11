@@ -12,6 +12,12 @@ export default defineConfig({
     vueJsx(),
     vueDevTools(),
   ],
+  // El backend (CORS) acepta peticiones desde este origen
+  server: {
+    host: '127.0.0.1',
+    port: 5174,
+    strictPort: true,
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

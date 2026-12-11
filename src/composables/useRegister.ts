@@ -41,7 +41,8 @@ export function useRegister() {
         loading.value = true;
         try {
             await api.auth.register(form);
-            await router.push({ name: "tablero" });
+            // Cuenta creada: se manda al login con el correo ya escrito
+            await router.push({ name: "login", query: { registrado: "1", email: form.email } });
         } catch (err) {
             const apiError = handleApiError(err);
             errors.value = toFieldErrors<RegisterRequest>(apiError);

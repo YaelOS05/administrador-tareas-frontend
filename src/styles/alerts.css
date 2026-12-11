@@ -1,16 +1,29 @@
 .alert {
-    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
     padding: var(--space-3) var(--space-4);
     font-size: var(--text-sm);
+    font-weight: 500;
     border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    animation: fade-up 0.3s both;
 }
 
 .alert-error {
     background: var(--color-danger-bg);
+    border-color: #f9cbd3;
     color: var(--color-danger);
 }
 
 .alert-success {
-    background: var(--priority-baja-bg);
+    background: var(--color-success-bg);
+    border-color: #b9ecd4;
     color: var(--color-success);
+}
+
+.alert-info {
+    background: var(--color-primary-soft);
+    border-color: #dcd3ff;
+    color: var(--color-primary);
 }

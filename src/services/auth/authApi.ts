@@ -7,8 +7,8 @@ import type { UserResponse } from "@/types/response/userResponse";
 
 export default class AuthApi extends ApiModule {
     async register(request: RegisterRequest): Promise<AuthResponse> {
+        // No se guarda el token: tras registrarse, el usuario inicia sesión manualmente
         const { data } = await this.client.post<AuthResponse>("/auth/register", request);
-        setToken(data.token);
         return data;
     }
 
