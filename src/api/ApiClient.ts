@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import { getToken } from "./AuthToken";
+import { clearToken, getToken } from "./AuthToken";
 
 const ApiClient = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
@@ -21,7 +21,14 @@ ApiClient.interceptors.request.use((config) => {
 
 ApiClient.interceptors.response.use(
     (response) => response,
-    (error) => {
+    async (error) => {
+        // Token vencido o inválido: se limpia la sesión y se vuelve al login
+        const isAuthRequest = String(error.config?.url ?? "").startsWith("/auth/");
+        if (axios.isAxiosError(error) && error.response?.status === 401 && !isAuthRequest) {
+            clearToken();
+            const { default: router } = await import("@/router");
+            await router.push({ name: "login" });
+        }
         return Promise.reject(error);
     }
 );

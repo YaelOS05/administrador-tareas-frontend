@@ -9,10 +9,10 @@ const { form, errors, generalError, loading, submit } = useRegister()
 </script>
 
 <template>
-  <FormCard title="Crear cuenta" subtitle="Regístrate para empezar a organizar tus tareas.">
+  <FormCard title="Crea tu cuenta ✨" subtitle="Regístrate y empieza a organizar tus tareas.">
     <AlertMessage v-if="generalError" :message="generalError" />
 
-    <form class="form" novalidate @submit.prevent="submit">
+    <form class="form-content" novalidate @submit.prevent="submit">
       <InputField
         id="name"
         v-model="form.name"
@@ -30,23 +30,26 @@ const { form, errors, generalError, loading, submit } = useRegister()
         autocomplete="email"
         :error="errors.email"
       />
-      <InputField
-        id="password"
-        v-model="form.password"
-        label="Contraseña"
-        type="password"
-        placeholder="Mínimo 8 caracteres"
-        autocomplete="new-password"
-        :error="errors.password"
-      />
-      <InputField
-        id="password_confirmation"
-        v-model="form.password_confirmation"
-        label="Confirmar contraseña"
-        type="password"
-        autocomplete="new-password"
-        :error="errors.password_confirmation"
-      />
+      <div class="form-row">
+        <InputField
+          id="password"
+          v-model="form.password"
+          label="Contraseña"
+          type="password"
+          placeholder="Mínimo 8 caracteres"
+          autocomplete="new-password"
+          :error="errors.password"
+        />
+        <InputField
+          id="password_confirmation"
+          v-model="form.password_confirmation"
+          label="Confirmar contraseña"
+          type="password"
+          placeholder="Repite tu contraseña"
+          autocomplete="new-password"
+          :error="errors.password_confirmation"
+        />
+      </div>
 
       <BtnSubmit :loading="loading" loading-text="Creando cuenta...">Crear cuenta</BtnSubmit>
     </form>

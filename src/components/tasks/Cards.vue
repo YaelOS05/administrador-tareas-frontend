@@ -42,7 +42,7 @@ const isOverdue = computed(() => {
   <article
     class="task-card"
     :class="{ 'task-card--done': isDone }"
-    :data-priority="task.priority"
+    :data-priority="task.priority.toLowerCase()"
   >
     <header class="task-card__header">
       <button
@@ -76,13 +76,36 @@ const isOverdue = computed(() => {
 
 <style scoped>
 .task-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-4) calc(var(--space-5) + 4px);
   background: var(--color-surface);
-  border: 0.5px solid var(--color-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  animation: fade-up 0.35s both;
+}
+
+/* Franja de color según la prioridad */
+.task-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--priority-baja-bar);
+}
+
+.task-card[data-priority='media']::before { background: var(--priority-media-bar); }
+.task-card[data-priority='alta']::before { background: var(--priority-alta-bar); }
+
+.task-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: #dcd6ff;
 }
 
 .task-card__header {
@@ -95,19 +118,21 @@ const isOverdue = computed(() => {
   flex: none;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   margin-top: 1px;
   padding: 0;
-  border: 1.5px solid var(--color-border-strong);
+  border: 2px solid var(--color-border-strong);
   border-radius: 50%;
   background: transparent;
   color: var(--color-on-success);
   cursor: pointer;
+  transition: all var(--transition);
 }
 
 .task-card__check:hover {
   border-color: var(--color-success);
+  background: var(--color-success-bg);
 }
 
 .task-card__check:focus-visible {
@@ -123,14 +148,18 @@ const isOverdue = computed(() => {
 .task-card__title {
   flex: 1;
   margin: 0;
-  font-size: var(--text-base);
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.task-card--done {
+  background: #fcfcfe;
 }
 
 .task-card--done .task-card__title {
@@ -140,9 +169,10 @@ const isOverdue = computed(() => {
 
 .task-card__badge {
   flex: none;
-  padding: 2px 10px;
-  border-radius: var(--radius-sm);
-  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
   background: var(--priority-baja-bg);
   color: var(--priority-baja-text);
 }
@@ -159,8 +189,9 @@ const isOverdue = computed(() => {
 
 .task-card__description {
   margin: 0;
+  padding-left: calc(22px + var(--space-3));
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--color-text-soft);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -173,15 +204,22 @@ const isOverdue = computed(() => {
 }
 
 .task-card__footer {
-  display: flex;
+  display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 6px;
   margin-top: var(--space-1);
-  font-size: var(--text-sm);
+  margin-left: calc(22px + var(--space-3));
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--color-bg);
   color: var(--color-text-soft);
 }
 
 .task-card__footer.is-overdue {
+  background: var(--priority-alta-bg);
   color: var(--priority-alta-text);
 }
 

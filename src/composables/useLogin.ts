@@ -1,21 +1,28 @@
 import { reactive, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import api from "@/api";
 import { handleApiError } from "@/api/HandleApiError";
 import type { LoginRequest } from "@/types/request/authRequest";
 import { hasErrors, isEmail, required, toFieldErrors, validateForm } from "@/utils/validators";
+import { useSession } from "./useSession";
 
 type LoginErrors = Partial<Record<keyof LoginRequest, string>>;
 
 export function useLogin() {
     const router = useRouter();
+    const route = useRoute();
+    const { setUser } = useSession();
 
+    // Si viene del registro, el correo llega en la URL
     const form = reactive<LoginRequest>({
-        email: "",
+        email: typeof route.query.email === "string" ? route.query.email : "",
         password: "",
     });
     const errors = ref<LoginErrors>({});
     const generalError = ref<string | null>(null);
+    const successMessage = ref<string | null>(
+        route.query.registrado ? "¡Tu cuenta se creó con éxito! Inicia sesión para continuar." : null,
+    );
     const loading = ref(false);
 
     const rules = {
@@ -30,7 +37,9 @@ export function useLogin() {
 
         loading.value = true;
         try {
-            await api.auth.login(form);
+            const { user } = await api.auth.login(form);
+            setUser(user);
+            successMessage.value = null;
             await router.push({ name: "tablero" });
         } catch (err) {
             const apiError = handleApiError(err);
@@ -42,5 +51,5 @@ export function useLogin() {
         }
     }
 
-    return { form, errors, generalError, loading, submit };
+    return { form, errors, generalError, successMessage, loading, submit };
 }

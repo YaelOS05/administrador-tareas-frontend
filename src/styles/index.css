@@ -1,5 +1,8 @@
 @import './main.css';
+@import './base.css';
 @import './layout.css';
 @import './forms.css';
 @import './buttons.css';
 @import './alerts.css';
+@import './board.css';
+@import './modal.css';

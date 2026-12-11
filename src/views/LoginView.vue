@@ -5,14 +5,15 @@ import FormCard from '@/components/form/FormCard.vue'
 import InputField from '@/components/form/InputField.vue'
 import { useLogin } from '@/composables/useLogin'
 
-const { form, errors, generalError, loading, submit } = useLogin()
+const { form, errors, generalError, successMessage, loading, submit } = useLogin()
 </script>
 
 <template>
-  <FormCard title="Iniciar sesión" subtitle="Ingresa para ver tus tareas.">
+  <FormCard title="¡Hola de nuevo! 👋" subtitle="Inicia sesión para ver tu tablero de tareas.">
+    <AlertMessage v-if="successMessage" type="success" :message="successMessage" />
     <AlertMessage v-if="generalError" :message="generalError" />
 
-    <form class="form" novalidate @submit.prevent="submit">
+    <form class="form-content" novalidate @submit.prevent="submit">
       <InputField
         id="email"
         v-model="form.email"
@@ -27,6 +28,7 @@ const { form, errors, generalError, loading, submit } = useLogin()
         v-model="form.password"
         label="Contraseña"
         type="password"
+        placeholder="Tu contraseña"
         autocomplete="current-password"
         :error="errors.password"
       />
@@ -35,7 +37,7 @@ const { form, errors, generalError, loading, submit } = useLogin()
     </form>
 
     <template #footer>
-      ¿No tienes cuenta? <RouterLink class="link" :to="{ name: 'registro' }">Regístrate</RouterLink>
+      ¿No tienes cuenta? <RouterLink class="link" :to="{ name: 'registro' }">Crea una gratis</RouterLink>
     </template>
   </FormCard>
 </template>
