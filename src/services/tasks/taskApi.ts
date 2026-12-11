@@ -1,12 +1,15 @@
 import ApiModule from "@/api/ApiModule";
-import type { CreateTaskRequest, UpdateTaskRequest } from "@/types/request/taskRequest";
+import type { CreateTaskRequest, TaskListFilters, UpdateTaskRequest } from "@/types/request/taskRequest";
 import type { DataResponse } from "@/types/response/apiResponse";
-import type { TaskResponse } from "@/types/response/taskResponse";
+import type { TaskListMeta, TaskResponse } from "@/types/response/taskResponse";
 
 export default class TasksApi extends ApiModule {
-    async getAll(): Promise<TaskResponse[]> {
-        const { data } = await this.client.get<DataResponse<TaskResponse[]>>("/tasks");
-        return data.data;
+    async getAll(filters: TaskListFilters): Promise<{ tasks: TaskResponse[]; meta: TaskListMeta }> {
+        const { data } = await this.client.get<DataResponse<TaskResponse[]> & { meta: TaskListMeta }>("/tasks", {
+            params: filters,
+        });
+
+        return { tasks: data.data, meta: data.meta };
     }
 
     async find(id: number): Promise<TaskResponse> {
