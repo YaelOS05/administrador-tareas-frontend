@@ -14,6 +14,7 @@ const getMessage = async (): Promise<void> => {
 
     try {
         message.value = await api.test.testApi();
+        console.log(message);
     } catch (err) {
         console.error("Error al consultar la API:", err);
         error.value = "No fue posible obtener la información.";
@@ -38,7 +39,7 @@ onMounted(getMessage);
         </p>
 
         <h2 v-else-if="message">
-            {{ message.message }}
+            {{ message.mesage }}
         </h2>
 
         <p v-else>
