@@ -2,11 +2,15 @@ import type { Priority, Status } from "@/types/tasks/task"
 
 export type TaskStatusFilter = "todas" | "pendientes" | "completadas"
 export type TaskPriorityFilter = "todas" | Priority
+export type TaskSortBy = "default" | "created_at" | "due_date" | "priority"
+export type TaskSortDirection = "asc" | "desc"
 
 export type TaskListFilters = {
     status: TaskStatusFilter
     priority: TaskPriorityFilter
     search: string
+    sort_by: TaskSortBy
+    sort_direction: TaskSortDirection
 }
 
 // POST /tasks

@@ -6,7 +6,7 @@ export type TaskListMeta = {
     summary: {
         total_count: number
         pending_count: number
-        high_priority_pending_count: number
+        overdue_count: number
         completed_count: number
     }
 }
