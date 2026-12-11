@@ -1,1 +1,1 @@
-export type testResponse={mesage: string}
+export type testResponse = { message: string }

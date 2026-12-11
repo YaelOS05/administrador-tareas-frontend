@@ -39,7 +39,7 @@ onMounted(getMessage);
         </p>
 
         <h2 v-else-if="message">
-            {{ message.mesage }}
+            {{ message.message }}
         </h2>
 
         <p v-else>
