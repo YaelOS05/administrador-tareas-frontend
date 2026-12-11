@@ -1,37 +1,57 @@
-import { computed, ref } from "vue";
+import { ref } from "vue";
 import api from "@/api";
 import { handleApiError } from "@/api/HandleApiError";
+import type { TaskListFilters } from "@/types/request/taskRequest";
 import { toTask } from "@/types/response/taskResponse";
+import type { TaskListMeta } from "@/types/response/taskResponse";
 import type { Task } from "@/types/tasks/task";
 import { useToast } from "./useToast";
+
+const EMPTY_META: TaskListMeta = {
+    status_counts: { todas: 0, pendientes: 0, completadas: 0 },
+    summary: {
+        total_count: 0,
+        pending_count: 0,
+        high_priority_pending_count: 0,
+        completed_count: 0,
+    },
+};
 
 // Lista de tareas del tablero y las acciones sobre ella (cargar, completar, eliminar)
 export function useTasks() {
     const toast = useToast();
 
     const tasks = ref<Task[]>([]);
+    const meta = ref<TaskListMeta>(EMPTY_META);
     const loading = ref(false);
     const loadError = ref<string | null>(null);
     // Tareas con una petición en curso (para deshabilitar su tarjeta)
     const busyIds = ref<number[]>([]);
-
-    const pending = computed(() => tasks.value.filter((t) => t.status === "Pendiente"));
-    const done = computed(() => tasks.value.filter((t) => t.status === "Completada"));
+    let latestLoadId = 0;
 
     const isBusy = (id: number) => busyIds.value.includes(id);
     const setBusy = (id: number, busy: boolean) => {
         busyIds.value = busy ? [...busyIds.value, id] : busyIds.value.filter((x) => x !== id);
     };
 
-    async function loadTasks(): Promise<void> {
+    async function loadTasks(filters: TaskListFilters): Promise<void> {
+        const loadId = ++latestLoadId;
         loading.value = true;
         loadError.value = null;
         try {
-            tasks.value = (await api.tasks.getAll()).map(toTask);
+            const response = await api.tasks.getAll(filters);
+            if (loadId !== latestLoadId) return;
+
+            tasks.value = response.tasks.map(toTask);
+            meta.value = response.meta;
         } catch (err) {
-            loadError.value = handleApiError(err).message;
+            if (loadId === latestLoadId) {
+                loadError.value = handleApiError(err).message;
+            }
         } finally {
-            loading.value = false;
+            if (loadId === latestLoadId) {
+                loading.value = false;
+            }
         }
     }
 
@@ -81,5 +101,5 @@ export function useTasks() {
         }
     }
 
-    return { tasks, pending, done, loading, loadError, busyIds, loadTasks, upsert, toggleStatus, deleteTask };
+    return { tasks, meta, loading, loadError, busyIds, loadTasks, upsert, toggleStatus, deleteTask };
 }

@@ -1,4 +1,15 @@
 import type { Priority, Status, Task } from "@/types/tasks/task"
+import type { TaskStatusFilter } from "@/types/request/taskRequest"
+
+export type TaskListMeta = {
+    status_counts: Record<TaskStatusFilter, number>
+    summary: {
+        total_count: number
+        pending_count: number
+        high_priority_pending_count: number
+        completed_count: number
+    }
+}
 
 export type TaskResponse = {
     id: number
