@@ -12,7 +12,7 @@ const EMPTY_META: TaskListMeta = {
     summary: {
         total_count: 0,
         pending_count: 0,
-        high_priority_pending_count: 0,
+        overdue_count: 0,
         completed_count: 0,
     },
 };

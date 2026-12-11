@@ -20,6 +20,8 @@ const {
   status: statusFilter,
   priority: priorityFilter,
   search,
+  sortBy,
+  sortDirection,
   filters,
   activeCount,
   hasActiveFilters,
@@ -56,7 +58,7 @@ const greeting = computed(() => {
   return 'Buenas noches'
 })
 
-const highPriority = computed(() => meta.value.summary.high_priority_pending_count)
+const overdueCount = computed(() => meta.value.summary.overdue_count)
 const progress = computed(() =>
   meta.value.summary.total_count
     ? Math.round((meta.value.summary.completed_count / meta.value.summary.total_count) * 100)
@@ -160,11 +162,11 @@ onBeforeUnmount(() => {
         </div>
         <div class="stat stat--pink">
           <span class="stat__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 8v5M12 16.5h.01M10.3 3.9L2.6 17.5A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </span>
           <div>
-            <p class="stat__value">{{ loading ? '–' : highPriority }}</p>
-            <p class="stat__label">Prioridad alta</p>
+            <p class="stat__value">{{ loading ? '–' : overdueCount }}</p>
+            <p class="stat__label">Tareas vencidas</p>
           </div>
         </div>
         <div class="stat stat--teal">
@@ -197,6 +199,8 @@ onBeforeUnmount(() => {
         v-model:status="statusFilter"
         v-model:priority="priorityFilter"
         v-model:search="search"
+        v-model:sort-by="sortBy"
+        v-model:sort-direction="sortDirection"
         :status-counts="statusCounts"
         :active-count="activeCount"
         :result-count="visibleTasks.length"

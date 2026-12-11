@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { PriorityFilter, StatusFilter } from '@/composables/useTaskFilters'
+import type { TaskSortBy, TaskSortDirection } from '@/types/request/taskRequest'
 
 const status = defineModel<StatusFilter>('status', { required: true })
 const priority = defineModel<PriorityFilter>('priority', { required: true })
 const search = defineModel<string>('search', { required: true })
+const sortBy = defineModel<TaskSortBy>('sortBy', { required: true })
+const sortDirection = defineModel<TaskSortDirection>('sortDirection', { required: true })
 
 defineProps<{
   statusCounts: Record<StatusFilter, number>
@@ -92,6 +95,25 @@ const priorityOptions: { key: PriorityFilter; label: string }[] = [
           {{ s.label }}
           <span class="tabs__count">{{ statusCounts[s.key] }}</span>
         </button>
+      </div>
+
+      <div class="filters__group filters__sort">
+        <label class="filters__label" for="task-sort-by">Ordenar</label>
+        <select id="task-sort-by" v-model="sortBy" class="input sort-select">
+          <option value="default">Predeterminado</option>
+          <option value="created_at">Fecha de creación</option>
+          <option value="due_date">Fecha límite</option>
+          <option value="priority">Prioridad</option>
+        </select>
+        <select
+          v-model="sortDirection"
+          class="input sort-direction"
+          aria-label="Dirección del ordenamiento"
+          :disabled="sortBy === 'default'"
+        >
+          <option value="asc">Ascendente</option>
+          <option value="desc">Descendente</option>
+        </select>
       </div>
 
       <div class="filters__summary">

@@ -309,6 +309,16 @@
     color: var(--color-text-muted);
 }
 
+.sort-select {
+    width: auto;
+    min-width: 150px;
+}
+
+.sort-direction {
+    width: auto;
+    min-width: 125px;
+}
+
 .filters__summary {
     display: flex;
     align-items: center;

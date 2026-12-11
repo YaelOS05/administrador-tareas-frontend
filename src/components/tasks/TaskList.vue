@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import TaskCard from './Cards.vue'
-import { sortTasks } from '@/types/tasks/sortTasks'
 import type { Task } from '@/types/tasks/task'
-import { computed } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -19,12 +17,11 @@ const emit = defineEmits<{
   delete: [id: number]
 }>()
 
-const sortedTasks = computed(() => sortTasks(props.tasks))
 </script>
 
 <template>
   <TransitionGroup tag="ul" name="list" class="task-list">
-    <li v-for="task in sortedTasks" :key="task.id">
+    <li v-for="task in tasks" :key="task.id">
       <TaskCard
         :task="task"
         :busy="busyIds.includes(task.id)"

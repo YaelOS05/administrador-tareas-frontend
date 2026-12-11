@@ -1,5 +1,11 @@
 import { computed, ref } from "vue";
-import type { TaskListFilters, TaskPriorityFilter, TaskStatusFilter } from "@/types/request/taskRequest";
+import type {
+    TaskListFilters,
+    TaskPriorityFilter,
+    TaskSortBy,
+    TaskSortDirection,
+    TaskStatusFilter,
+} from "@/types/request/taskRequest";
 
 /**
  * Mantiene los filtros del formulario y prepara la consulta enviada al API.
@@ -11,11 +17,15 @@ export function useTaskFilters() {
     const status = ref<TaskStatusFilter>("todas");
     const priority = ref<TaskPriorityFilter>("todas");
     const search = ref("");
+    const sortBy = ref<TaskSortBy>("default");
+    const sortDirection = ref<TaskSortDirection>("asc");
 
     const filters = computed<TaskListFilters>(() => ({
         status: status.value,
         priority: priority.value,
         search: search.value.trim(),
+        sort_by: sortBy.value,
+        sort_direction: sortDirection.value,
     }));
 
     const activeCount = computed(
@@ -32,5 +42,15 @@ export function useTaskFilters() {
         search.value = "";
     }
 
-    return { status, priority, search, filters, activeCount, hasActiveFilters, clearFilters };
+    return {
+        status,
+        priority,
+        search,
+        sortBy,
+        sortDirection,
+        filters,
+        activeCount,
+        hasActiveFilters,
+        clearFilters,
+    };
 }
