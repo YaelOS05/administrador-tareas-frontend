@@ -27,6 +27,16 @@ const router = createRouter({
       name: 'tablero',
       component: () => import('../views/BoardTasks.vue'),
     },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('../views/LoginView.vue'),
+    },
+    {
+      path: '/registro',
+      name: 'registro',
+      component: () => import('../views/RegisterView.vue'),
+    },
   ],
 })
 
