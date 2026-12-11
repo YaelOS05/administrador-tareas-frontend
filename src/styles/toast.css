@@ -1,0 +1,117 @@
+/* Contenedor de notificaciones (esquina superior derecha) */
+.toasts {
+    position: fixed;
+    top: 84px;
+    right: var(--space-5);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.toast {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+.toast__icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 10px;
+    color: #fff;
+}
+
+.toast--success .toast__icon { background: var(--color-success); }
+.toast--error .toast__icon { background: var(--color-danger); }
+.toast--info .toast__icon { background: var(--color-primary); }
+
+.toast__content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.toast__title {
+    font-weight: 700;
+    font-size: var(--text-base);
+}
+
+.toast__message {
+    margin-top: 2px;
+    font-size: var(--text-sm);
+    color: var(--color-text-soft);
+    overflow-wrap: anywhere;
+}
+
+.toast__close {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+
+.toast__close:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+/* Barra que indica cuánto falta para que se cierre */
+.toast__timer {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    transform-origin: left;
+    animation: toast-timer linear forwards;
+}
+
+.toast--success .toast__timer { background: var(--color-success); }
+.toast--error .toast__timer { background: var(--color-danger); }
+.toast--info .toast__timer { background: var(--color-primary); }
+
+@keyframes toast-timer {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+/* Animación de entrada y salida */
+.toast-enter-active,
+.toast-leave-active {
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.toast-enter-from {
+    opacity: 0;
+    transform: translateX(40px);
+}
+
+.toast-leave-to {
+    opacity: 0;
+    transform: translateX(40px) scale(0.96);
+}
+
+.toast-move {
+    transition: transform 0.3s ease;
+}

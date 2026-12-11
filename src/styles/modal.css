@@ -101,3 +101,82 @@
     background: var(--priority-alta-bg);
     color: var(--priority-alta-text);
 }
+
+/* Selector de estado */
+.status-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+}
+
+.status-picker__option {
+    padding: 9px;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text-soft);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.status-picker__option.is-selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+/* Etiqueta con contador de caracteres */
+.label--split {
+    display: flex;
+    justify-content: space-between;
+}
+
+.counter {
+    font-weight: 500;
+    color: var(--color-text-muted);
+}
+
+.counter.is-over {
+    color: var(--color-danger);
+}
+
+/* Esqueletos mientras carga la tarea a editar */
+.skeleton--line { height: 14px; width: 30%; }
+.skeleton--input { height: 44px; }
+.skeleton--area { height: 96px; }
+
+/* Diálogo de confirmación */
+.modal--sm {
+    max-width: 400px;
+}
+
+.confirm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-6) var(--space-5);
+    text-align: center;
+}
+
+.confirm__icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    margin-bottom: var(--space-2);
+    border-radius: 18px;
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+.modal__footer--center {
+    justify-content: center;
+}
+
+.modal__footer--center .btn {
+    flex: 1;
+}

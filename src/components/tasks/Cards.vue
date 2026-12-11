@@ -1,14 +1,17 @@
-
 <script setup lang="ts">
-import { PRIORITY_LABELS, type Task } from '@/types/tasks/task';
+import { PRIORITY_LABELS, type Task } from '@/types/tasks/task'
 import { computed } from 'vue'
-// import { PRIORITY_LABELS, type Task } from '../types/'
+
 const props = defineProps<{
   task: Task
+  // Hay una petición en curso para esta tarea
+  busy?: boolean
 }>()
 
 const emit = defineEmits<{
   toggle: [id: number]
+  edit: [id: number]
+  delete: [id: number]
 }>()
 
 const isDone = computed(() => props.task.status === 'Completada')
@@ -41,8 +44,9 @@ const isOverdue = computed(() => {
 <template>
   <article
     class="task-card"
-    :class="{ 'task-card--done': isDone }"
+    :class="{ 'task-card--done': isDone, 'is-busy': busy }"
     :data-priority="task.priority.toLowerCase()"
+    :aria-busy="busy"
   >
     <header class="task-card__header">
       <button
@@ -50,9 +54,11 @@ const isOverdue = computed(() => {
         class="task-card__check"
         :aria-pressed="isDone"
         :aria-label="isDone ? 'Marcar como pendiente' : 'Marcar como completada'"
+        :disabled="busy"
         @click="emit('toggle', task.id)"
       >
-        <svg v-if="isDone" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+        <span v-if="busy" class="spinner spinner--xs" aria-hidden="true"></span>
+        <svg v-else-if="isDone" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
           <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
@@ -64,12 +70,42 @@ const isOverdue = computed(() => {
 
     <p v-if="description" class="task-card__description">{{ description }}</p>
 
-    <footer v-if="dueLabel" class="task-card__footer" :class="{ 'is-overdue': isOverdue }">
-      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-        <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
-        <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-      </svg>
-      <span>{{ isOverdue ? 'Venció' : 'Vence' }} {{ dueLabel }}</span>
+    <footer class="task-card__footer">
+      <span v-if="dueLabel" class="task-card__due" :class="{ 'is-overdue': isOverdue }">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        {{ isOverdue ? 'Venció' : 'Vence' }} {{ dueLabel }}
+      </span>
+      <span v-else class="task-card__due task-card__due--none">Sin fecha</span>
+
+      <div class="task-card__actions">
+        <button
+          type="button"
+          class="task-card__action"
+          aria-label="Editar tarea"
+          title="Editar"
+          :disabled="busy"
+          @click="emit('edit', task.id)"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="task-card__action task-card__action--danger"
+          aria-label="Eliminar tarea"
+          title="Eliminar"
+          :disabled="busy"
+          @click="emit('delete', task.id)"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
     </footer>
   </article>
 </template>
@@ -204,12 +240,19 @@ const isOverdue = computed(() => {
 }
 
 .task-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  padding-left: calc(22px + var(--space-3));
+}
+
+.task-card__due {
   display: inline-flex;
-  align-self: flex-start;
   align-items: center;
   gap: 6px;
-  margin-top: var(--space-1);
-  margin-left: calc(22px + var(--space-3));
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: var(--text-xs);
@@ -218,12 +261,83 @@ const isOverdue = computed(() => {
   color: var(--color-text-soft);
 }
 
-.task-card__footer.is-overdue {
+.task-card__due.is-overdue {
   background: var(--priority-alta-bg);
   color: var(--priority-alta-text);
 }
 
-.task-card--done .task-card__footer {
+.task-card__due--none {
   color: var(--color-text-muted);
+}
+
+.task-card--done .task-card__due {
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+}
+
+/* Botones editar / eliminar: discretos hasta pasar el mouse */
+.task-card__actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0.55;
+  transition: opacity var(--transition);
+}
+
+.task-card:hover .task-card__actions,
+.task-card:focus-within .task-card__actions {
+  opacity: 1;
+}
+
+.task-card__action {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-soft);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.task-card__action:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.task-card__action--danger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.task-card__action:disabled,
+.task-card__check:disabled {
+  cursor: progress;
+}
+
+/* Petición en curso */
+.task-card.is-busy {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.task-card.is-busy .task-card__check {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: transparent;
+}
+
+.spinner--xs {
+  width: 12px;
+  height: 12px;
+  border-width: 2px;
+}
+
+@media (hover: none) {
+  .task-card__actions {
+    opacity: 1;
+  }
 }
 </style>
