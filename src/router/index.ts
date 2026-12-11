@@ -20,10 +20,12 @@ const router = createRouter({
     {
       path: '/probar-api',
       name: 'testing',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
       component: () => import('../views/ProbarApi.vue'),
+    },
+    {
+      path: '/tablero-tareas',
+      name: 'tablero',
+      component: () => import('../views/BoardTasks.vue'),
     },
   ],
 })
