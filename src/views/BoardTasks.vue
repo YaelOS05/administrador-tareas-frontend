@@ -1,24 +1,31 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import api from '@/api'
-import { handleApiError } from '@/api/HandleApiError'
-import AlertMessage from '@/components/form/AlertMessage.vue'
+import ConfirmDialog from '@/components/feedback/ConfirmDialog.vue'
 import AppNavbar from '@/components/layout/AppNavbar.vue'
-import CreateTaskModal from '@/components/tasks/CreateTaskModal.vue'
+import TaskFormModal from '@/components/tasks/TaskFormModal.vue'
 import TaskList from '@/components/tasks/TaskList.vue'
 import { useSession } from '@/composables/useSession'
-import { toTask } from '@/types/response/taskResponse'
+import { useTasks } from '@/composables/useTasks'
+import { useToast } from '@/composables/useToast'
 import type { Task } from '@/types/tasks/task'
 
 type Filter = 'todas' | 'pendientes' | 'completadas'
 
 const { user, loadUser } = useSession()
+const toast = useToast()
+const { tasks, pending, done, loading, loadError, busyIds, loadTasks, upsert, toggleStatus, deleteTask } =
+  useTasks()
 
-const tasks = ref<Task[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
 const filter = ref<Filter>('todas')
-const showCreate = ref(false)
+
+// Modal de crear / editar
+const showForm = ref(false)
+const editingId = ref<number | null>(null)
+
+// Confirmación de eliminar
+const showConfirm = ref(false)
+const deletingTask = ref<Task | null>(null)
+const deleting = ref(false)
 
 const firstName = computed(() => user.value?.name.trim().split(/\s+/)[0] ?? '')
 
@@ -29,8 +36,6 @@ const greeting = computed(() => {
   return 'Buenas noches'
 })
 
-const pending = computed(() => tasks.value.filter((t) => t.status === 'Pendiente'))
-const done = computed(() => tasks.value.filter((t) => t.status === 'Completada'))
 const highPriority = computed(() => pending.value.filter((t) => t.priority === 'Alta').length)
 const progress = computed(() =>
   tasks.value.length ? Math.round((done.value.length / tasks.value.length) * 100) : 0,
@@ -48,30 +53,38 @@ const visibleTasks = computed(() => {
   return tasks.value
 })
 
-async function loadTasks() {
-  loading.value = true
-  error.value = null
-  try {
-    tasks.value = (await api.tasks.getAll()).map(toTask)
-  } catch (err) {
-    error.value = handleApiError(err).message
-  } finally {
-    loading.value = false
-  }
+function openCreate() {
+  editingId.value = null
+  showForm.value = true
 }
 
-// Cambio optimista: se actualiza la vista y, si falla el backend, se revierte
-async function toggleStatus(id: number) {
-  const task = tasks.value.find((t) => t.id === id)
-  if (!task) return
-  const previous = task.status
-  task.status = previous === 'Completada' ? 'Pendiente' : 'Completada'
-  try {
-    await api.tasks.update(id, { status: task.status })
-  } catch (err) {
-    task.status = previous
-    error.value = handleApiError(err).message
-  }
+function openEdit(id: number) {
+  editingId.value = id
+  showForm.value = true
+}
+
+function onSaved(task: Task, mode: 'create' | 'edit') {
+  upsert(task)
+  if (mode === 'create') toast.success('¡Tarea creada!', task.title)
+  else toast.success('Cambios guardados', task.title)
+}
+
+function askDelete(id: number) {
+  deletingTask.value = tasks.value.find((t) => t.id === id) ?? null
+  showConfirm.value = deletingTask.value !== null
+}
+
+async function confirmDelete() {
+  if (!deletingTask.value) return
+  deleting.value = true
+  const ok = await deleteTask(deletingTask.value.id)
+  deleting.value = false
+  if (ok) showConfirm.value = false
+}
+
+async function refresh() {
+  await loadTasks()
+  if (!loadError.value) toast.info('Tablero actualizado')
 }
 
 onMounted(() => {
@@ -91,7 +104,7 @@ onMounted(() => {
           <h1 class="board-header__title">Tu tablero de tareas</h1>
         </div>
 
-        <button type="button" class="btn btn-primary" @click="showCreate = true">
+        <button type="button" class="btn btn-primary" @click="openCreate">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
           </svg>
@@ -105,7 +118,7 @@ onMounted(() => {
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
           </span>
           <div>
-            <p class="stat__value">{{ tasks.length }}</p>
+            <p class="stat__value">{{ loading ? '–' : tasks.length }}</p>
             <p class="stat__label">Tareas en total</p>
           </div>
         </div>
@@ -114,7 +127,7 @@ onMounted(() => {
             <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
           </span>
           <div>
-            <p class="stat__value">{{ pending.length }}</p>
+            <p class="stat__value">{{ loading ? '–' : pending.length }}</p>
             <p class="stat__label">Pendientes</p>
           </div>
         </div>
@@ -123,7 +136,7 @@ onMounted(() => {
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
           </span>
           <div>
-            <p class="stat__value">{{ highPriority }}</p>
+            <p class="stat__value">{{ loading ? '–' : highPriority }}</p>
             <p class="stat__label">Prioridad alta</p>
           </div>
         </div>
@@ -132,7 +145,7 @@ onMounted(() => {
             <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5l4.2 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </span>
           <div style="flex: 1">
-            <p class="stat__value">{{ progress }}%</p>
+            <p class="stat__value">{{ loading ? '–' : `${progress}%` }}</p>
             <p class="stat__label">Completado</p>
             <div class="progress" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
               <div class="progress__bar" :style="{ width: `${progress}%` }"></div>
@@ -157,14 +170,32 @@ onMounted(() => {
             <span class="tabs__count">{{ f.count }}</span>
           </button>
         </div>
+
+        <button type="button" class="btn btn-ghost btn-sm" :disabled="loading" @click="refresh">
+          <span v-if="loading" class="spinner" aria-hidden="true"></span>
+          <svg v-else viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {{ loading ? 'Cargando...' : 'Actualizar' }}
+        </button>
       </div>
 
-      <AlertMessage v-if="error" :message="error" style="margin-bottom: 16px" />
-
-      <div v-if="loading" class="skeleton-grid">
+      <!-- Cargando -->
+      <div v-if="loading && !tasks.length" class="skeleton-grid" aria-busy="true" aria-label="Cargando tareas">
         <div v-for="n in 6" :key="n" class="skeleton"></div>
       </div>
 
+      <!-- Error al cargar -->
+      <div v-else-if="loadError && !tasks.length" class="empty-state empty-state--error">
+        <span class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 8v5M12 16.5h.01M10.3 3.9L2.6 17.5A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </span>
+        <p class="empty-state__title">No pudimos cargar tus tareas</p>
+        <p class="empty-state__text">{{ loadError }}</p>
+        <button type="button" class="btn btn-primary btn-sm" @click="loadTasks">Reintentar</button>
+      </div>
+
+      <!-- Sin tareas -->
       <div v-else-if="!visibleTasks.length" class="empty-state">
         <span class="empty-state__icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="30" height="30"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -179,15 +210,30 @@ onMounted(() => {
               : 'Crea tu primera tarea y empieza a organizar tu día.'
           }}
         </p>
-        <button v-if="!tasks.length" type="button" class="btn btn-primary btn-sm" @click="showCreate = true">
+        <button v-if="!tasks.length" type="button" class="btn btn-primary btn-sm" @click="openCreate">
           Crear mi primera tarea
         </button>
       </div>
 
-      <TaskList v-else :tasks="visibleTasks" @toggle="toggleStatus" />
+      <TaskList
+        v-else
+        :tasks="visibleTasks"
+        :busy-ids="busyIds"
+        @toggle="toggleStatus"
+        @edit="openEdit"
+        @delete="askDelete"
+      />
     </main>
 
-    <CreateTaskModal v-model:open="showCreate" />
+    <TaskFormModal v-model:open="showForm" :task-id="editingId" @saved="onSaved" />
+
+    <ConfirmDialog
+      v-model:open="showConfirm"
+      title="¿Eliminar esta tarea?"
+      :message="`«${deletingTask?.title ?? ''}» se eliminará de tu tablero. Esta acción no se puede deshacer.`"
+      :loading="deleting"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>
 
@@ -196,5 +242,10 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-4);
+}
+
+.empty-state--error .empty-state__icon {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
 }
 </style>

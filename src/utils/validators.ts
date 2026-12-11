@@ -13,7 +13,14 @@ export const isEmail = (message = "El correo electrónico no es válido."): Rule
 export const minLength = (min: number, message: string): Rule =>
     (value) => (value.length < min ? message : null);
 
-export const sameAs = (getOther: () => string, message: string): Rule =>
+export const maxLength = (max: number, message: string): Rule =>
+    (value) => (value.length > max ? message : null);
+
+// Fechas 'YYYY-MM-DD': se comparan como texto. Un valor vacío se acepta.
+export const notBefore = (minIso: string, message: string): Rule =>
+    (value) => (value !== "" && value < minIso ? message : null);
+
+export const sameAs =(getOther: () => string, message: string): Rule =>
     (value) => (value === getOther() ? null : message);
 
 // Recorre las reglas de cada campo y se queda con el primer error que encuentre.

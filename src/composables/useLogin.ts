@@ -5,6 +5,7 @@ import { handleApiError } from "@/api/HandleApiError";
 import type { LoginRequest } from "@/types/request/authRequest";
 import { hasErrors, isEmail, required, toFieldErrors, validateForm } from "@/utils/validators";
 import { useSession } from "./useSession";
+import { useToast } from "./useToast";
 
 type LoginErrors = Partial<Record<keyof LoginRequest, string>>;
 
@@ -12,6 +13,7 @@ export function useLogin() {
     const router = useRouter();
     const route = useRoute();
     const { setUser } = useSession();
+    const toast = useToast();
 
     // Si viene del registro, el correo llega en la URL
     const form = reactive<LoginRequest>({
@@ -39,6 +41,7 @@ export function useLogin() {
         try {
             const { user } = await api.auth.login(form);
             setUser(user);
+            toast.success(`¡Hola, ${user.name}!`, "Iniciaste sesión correctamente.");
             successMessage.value = null;
             await router.push({ name: "tablero" });
         } catch (err) {

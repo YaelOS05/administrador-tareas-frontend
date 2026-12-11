@@ -2,6 +2,7 @@ import { computed, ref } from "vue";
 import api from "@/api";
 import { clearToken } from "@/api/AuthToken";
 import type { UserResponse } from "@/types/response/userResponse";
+import { useToast } from "./useToast";
 
 // Estado compartido por toda la app (se declara fuera de la función)
 const user = ref<UserResponse | null>(null);
@@ -42,6 +43,7 @@ export function useSession() {
             clearToken();
         } finally {
             user.value = null;
+            useToast().info("Sesión cerrada", "¡Vuelve pronto!");
         }
     }
 
