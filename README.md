@@ -1,42 +1,56 @@
-# administrador-tareas-frontend
+# Administrador de tareas - Frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+Interfaz web de la aplicación de tareas, construida con Vue 3, TypeScript y Vite. El backend Laravel se ejecuta desde el repositorio hermano `administrador-tareas-backend`.
 
-## Recommended IDE Setup
+## Requisitos
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Node.js 22.18 o superior (o 24.12 o superior).
+- npm.
+- El backend iniciado en `http://127.0.0.1:8000` para iniciar sesión, registrar cuentas y usar tareas.
 
-## Recommended Browser Setup
+## Instalación y desarrollo en Windows
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+Desde la carpeta que contiene ambos repositorios, abre una terminal:
 
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+```powershell
+Set-Location .\administrador-tareas-frontend
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm ci
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+Abre `http://127.0.0.1:5174`. El puerto es fijo y el servidor de desarrollo solo escucha en `127.0.0.1`.
 
-```sh
-npm run build
+`VITE_API_URL` en `.env` debe apuntar a la URL base de la API, incluyendo `/api`, por ejemplo:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000/api
 ```
+
+`VITE_API_URL` es una variable pública incluida en el bundle del navegador: no guardes contraseñas, tokens ni secretos en variables `VITE_*`. Reinicia Vite tras cambiar `.env`.
+
+## Comandos
+
+```powershell
+npm run type-check
+npm run build
+npm run preview
+```
+
+`npm run build` revisa los tipos con `vue-tsc` y compila los archivos de producción con Vite.
+
+## Integración con la API
+
+El cliente HTTP usa Axios y añade el token Bearer guardado tras iniciar sesión. Las rutas de autenticación y tareas están definidas en el backend. La pantalla de tareas carga el tablero desde la API y envía los filtros y opciones de ordenamiento como parámetros de consulta; no mantiene una segunda lógica de filtrado sobre una lista descargada.
+
+El backend debe permitir el origen local `http://127.0.0.1:5174` mediante su configuración CORS. Consulta el [README del backend](../administrador-tareas-backend/README.md) para levantar la API y preparar SQLite.
+
+## Pruebas y mejoras futuras
+
+- Añadir paginación para cuentas con muchas tareas.
+- Definir entornos automatizados de integración continua y despliegue.
+- De darle un enfoque operativo a esta aplicación de tareas se le puede agregar un apartado de gestores o administradores que asignen tareas a distintos usuarios y ellos puedan ver como se va enfocando.
+- Agregar validacion de correo electrónico.
+- Permitir editar perfil.
+- Manejar un catalogo de estatus de actividades para manejar distintas actividades
+- En un ambito corporativo se pueden clasficiar las tareas por enfoques o proyectos e irlas filtrando tambien mediante ese enfoque.
